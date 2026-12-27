@@ -19,7 +19,7 @@ use \TYPO3\CMS\Extbase\Utility\DebuggerUtility;
 use \TYPO3\CMS\Core\Utility\GeneralUtility;
 use \TYPO3\CMS\Core\Resource\FileInterface;
 use \TYPO3\CMS\Core\Resource\FileReference;
-use \TYPO3\CMS\Core\Site\SiteFinder;
+use \TYPO3\CMS\Core\Site\Entity\Site;
 use \TYPO3\CMS\Core\Database\ConnectionPool;
 
 class VideoTagRenderer extends \TYPO3\CMS\Core\Resource\Rendering\VideoTagRenderer {
@@ -265,16 +265,14 @@ class VideoTagRenderer extends \TYPO3\CMS\Core\Resource\Rendering\VideoTagRender
 
         //DebuggerUtility::var_dump($GLOBALS['TYPO3_REQUEST'], 'VideoTagRenderer options');
 
-        // Get current page ID from request attributes
-        $request = $this->getRequest(); //$GLOBALS['TYPO3_REQUEST'] ?? null;
-        $pageId = $request?->getAttribute('routing')?->getPageId();
+        // Get current site from request attributes
+        $currentSite = $this->getRequest()->getAttribute('site');
 
-        if ($pageId === null) {
+        // The backend has no site (NullSite) if no page is selected, e.g. in the file info of the filelist module
+        if (!$currentSite instanceof Site) {
             return '';
         }
 
-        $siteFinder = GeneralUtility::makeInstance(SiteFinder::class);
-        $currentSite = $siteFinder->getSiteByPageId($pageId);
         $isExtFilemetadataLoaded = \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::isLoaded('filemetadata');
 
         // Enthält alle konfigurierten Sprachen
